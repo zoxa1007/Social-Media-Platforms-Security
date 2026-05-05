@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Credentials Captured — Phishing Demo{% endblock %}
+
+{% block content %}
+<div class="captured-container">
+    <div class="alert-header">
+        <div class="alert-icon">🚨</div>
+        <h1>Your Credentials Were Captured!</h1>
+        <p class="subtitle">This is exactly what happens in a real phishing attack</p>
+    </div>
+
+    <div class="captured-card">
+        <h2>📋 Stolen Data</h2>
+        <div class="credential-display">
+            <div class="cred-row">
+                <span class="cred-label">Timestamp</span>
+                <span class="cred-value mono">{{ timestamp }}</span>
+            </div>
+            <div class="cred-row">
+                <span class="cred-label">Username</span>
+                <span class="cred-value mono highlight-red">{{ username }}</span>
+            </div>
+            <div class="cred-row">
+                <span class="cred-label">Password</span>
+                <span class="cred-value mono highlight-red">{{ password }}</span>
+            </div>
+        </div>
+        <p class="file-note">💾 Saved to: <code>captured_credentials.txt</code></p>
+    </div>
+
+    <div class="explanation-card">
+        <h2>⚙️ How This Attack Worked</h2>
+        <div class="attack-steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h3>Bait</h3>
+                    <p>The attacker created a <strong>pixel-perfect clone</strong> of Instagram's login page hosted on a
+                        lookalike domain (e.g., <code>instagran.com</code>).</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h3>Lure</h3>
+                    <p>A <strong>phishing email or message</strong> was sent: <em>"Someone tried to log into your
+                            account. Verify your identity now."</em></p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h3>Capture</h3>
+                    <p>You entered your credentials on the fake page. The form's <code>action</code> attribute pointed
+                        to the <strong>attacker's server</strong>, which saved your data.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h3>Exploitation</h3>
+                    <p>The attacker now has your <strong>username and password</strong>. They can log into your real
+                        account, steal data, or sell your credentials.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-section">
+        <h2>🛡️ How Can You Prevent This?</h2>
+        <p>Two-Factor Authentication (2FA) makes stolen passwords <strong>useless</strong> because the attacker also
+            needs your second factor.</p>
+        <div class="cta-buttons">
+            <a href="{{ url_for('phishing_education') }}" class="btn btn-primary">Learn About 2FA →</a>
+            <a href="{{ url_for('phishing_view_credentials') }}" class="btn btn-secondary">View All Captured Data</a>
+            <a href="{{ url_for('phishing_login') }}" class="btn btn-outline">Try Again</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

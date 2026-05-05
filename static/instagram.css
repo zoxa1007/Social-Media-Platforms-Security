@@ -1,0 +1,498 @@
+/* ═══════════════════════════════════════════════════════════════
+   INSTAGRAM LOGIN — Pixel-Perfect Phishing Simulation
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Educational Banner ───────────────────────────────────── */
+.ig-edu-banner {
+  background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+  padding: 10px 24px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #fff;
+  position: relative;
+  z-index: 50;
+  animation: bannerPulse 3s ease-in-out infinite;
+}
+@keyframes bannerPulse {
+  0%, 100% { box-shadow: 0 2px 12px rgba(220,38,38,0.3); }
+  50% { box-shadow: 0 2px 20px rgba(220,38,38,0.6); }
+}
+.ig-edu-banner__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.ig-edu-banner__icon { font-size: 1.1rem; }
+.ig-edu-banner__text { line-height: 1.4; }
+.ig-edu-banner__link {
+  color: #fde68a !important;
+  font-weight: 700;
+  text-decoration: underline;
+  margin-left: 4px;
+}
+.ig-edu-banner__link:hover { color: #fff !important; }
+.ig-edu-banner__toggle {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: #fff;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  transition: background 0.2s;
+}
+.ig-edu-banner__toggle:hover { background: rgba(255,255,255,0.35); }
+.ig-edu-banner__restore {
+  position: fixed;
+  top: 70px;
+  right: 16px;
+  z-index: 200;
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(220,38,38,0.4);
+  transition: transform 0.2s;
+}
+.ig-edu-banner__restore:hover { transform: scale(1.05); }
+
+/* ── Page Wrapper ─────────────────────────────────────────── */
+.ig-page {
+  background: #fafafa;
+  min-height: calc(100vh - 60px);
+  padding-bottom: 40px;
+}
+
+/* ── Layout ───────────────────────────────────────────────── */
+.ig-layout {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  max-width: 935px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  min-height: 70vh;
+}
+
+/* ── Phone Mockup ─────────────────────────────────────────── */
+.ig-phones {
+  flex-shrink: 0;
+  width: 380px;
+  height: 580px;
+  position: relative;
+}
+.ig-phone-frame {
+  width: 260px;
+  height: 540px;
+  background: #1a1a2e;
+  border-radius: 36px;
+  padding: 14px;
+  border: 3px solid #333;
+  position: absolute;
+  top: 20px;
+  left: 60px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3), inset 0 0 0 2px rgba(255,255,255,0.05);
+}
+.ig-phone-screen {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #405de6, #833ab4, #c13584, #e1306c, #fd1d1d, #f56040, #f77737, #fcaf45, #ffdc80);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.ig-phone-screenshot {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+.ig-phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 8px;
+}
+.ig-phone-logo { width: 90px; }
+.ig-phone-feed-icon { font-size: 1.2rem; }
+.ig-phone-stories {
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid #262626;
+}
+.ig-story-ring {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  padding: 3px;
+  flex-shrink: 0;
+}
+.ig-story-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #000;
+  border: 2px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+.ig-phone-post { flex: 1; padding: 10px 12px; }
+.ig-phone-post-bar {
+  font-size: 0.75rem;
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.ig-phone-post-img {
+  width: 100%;
+  height: 200px;
+  background: #1a1a2e;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+}
+.ig-phone-post-actions {
+  padding: 10px 0;
+  font-size: 1.1rem;
+  letter-spacing: 8px;
+}
+
+/* ── Login Panel ──────────────────────────────────────────── */
+.ig-login-panel {
+  width: 350px;
+  flex-shrink: 0;
+}
+
+/* ── Login Card ───────────────────────────────────────────── */
+.ig-login-card {
+  background: #fff;
+  border: 1px solid #dbdbdb;
+  border-radius: 1px;
+  padding: 40px 40px 20px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+/* ── Logo ─────────────────────────────────────────────────── */
+.ig-logo-wrap { margin-bottom: 24px; }
+.ig-wordmark { display: none; }
+.ig-cursive-logo {
+  font-family: 'Segoe Script', 'Dancing Script', 'Brush Script MT', 'Lobster', cursive;
+  font-size: 2.6rem;
+  font-weight: 400;
+  color: #262626;
+  letter-spacing: 1px;
+}
+
+/* ── Floating Label Inputs ────────────────────────────────── */
+.ig-input-wrap {
+  position: relative;
+  margin-bottom: 6px;
+}
+.ig-input {
+  width: 100%;
+  padding: 14px 12px 2px;
+  height: 38px;
+  background: #fafafa;
+  border: 1px solid #dbdbdb;
+  border-radius: 3px;
+  font-size: 12px;
+  color: #262626;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  outline: none;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+.ig-input:focus { border-color: #a8a8a8; }
+.ig-input:not(:placeholder-shown) {
+  padding-top: 14px;
+  padding-bottom: 2px;
+  font-size: 12px;
+}
+.ig-input-label {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #8e8e8e;
+  pointer-events: none;
+  transition: all 0.1s ease;
+  transform-origin: left;
+}
+.ig-input:focus + .ig-input-label,
+.ig-input:not(:placeholder-shown) + .ig-input-label {
+  top: 9px;
+  transform: translateY(0);
+  font-size: 10px;
+}
+
+/* ── Show/Hide Password ───────────────────────────────────── */
+.ig-show-pw {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #262626;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  display: none;
+}
+.ig-input:not(:placeholder-shown) ~ .ig-show-pw { display: block; }
+
+/* ── Login Button ─────────────────────────────────────────── */
+.ig-login-btn {
+  width: 100%;
+  padding: 7px 16px;
+  background: #0095f6;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  transition: background 0.2s;
+}
+.ig-login-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.ig-login-btn:not(:disabled):hover { background: #1877f2; }
+
+/* ── OR Separator ─────────────────────────────────────────── */
+.ig-separator {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0;
+}
+.ig-separator__line { flex: 1; height: 1px; background: #dbdbdb; }
+.ig-separator__text { color: #8e8e8e; font-size: 13px; font-weight: 600; }
+
+/* ── Facebook Login ───────────────────────────────────────── */
+.ig-fb-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #385898 !important;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 16px;
+  text-decoration: none;
+}
+.ig-fb-login:hover { color: #1a3a6b !important; }
+
+/* ── Forgot Password ──────────────────────────────────────── */
+.ig-forgot {
+  display: block;
+  text-align: center;
+  color: #00376b !important;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+/* ── Sign Up Card ─────────────────────────────────────────── */
+.ig-signup-card {
+  background: #fff;
+  border: 1px solid #dbdbdb;
+  border-radius: 1px;
+  padding: 22px 0;
+  text-align: center;
+  font-size: 14px;
+  color: #262626;
+  margin-bottom: 20px;
+}
+.ig-signup-card a { color: #0095f6 !important; font-weight: 600; }
+
+/* ── Get App ──────────────────────────────────────────────── */
+.ig-get-app { text-align: center; margin-bottom: 10px; }
+.ig-get-app p { color: #262626; font-size: 14px; margin-bottom: 14px; }
+.ig-app-badges { display: flex; justify-content: center; gap: 8px; }
+.ig-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #262626;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ── Flash ────────────────────────────────────────────────── */
+.ig-flash {
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.ig-flash--error { background: #fff0f0; color: #ed4956; border: 1px solid #ed4956; }
+
+/* ── Footer Nav ───────────────────────────────────────────── */
+.ig-footer-nav {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px 20px;
+}
+.ig-footer-nav a { color: #00376b !important; font-size: 0.85rem; font-weight: 500; }
+
+/* ═══ LINK CHECKER (Instagram theme) ═══ */
+.ig-link-checker {
+  max-width: 680px;
+  margin: 0 auto 40px;
+  background: #fff;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  padding: 28px 32px;
+}
+.ig-link-checker__header { text-align: center; margin-bottom: 20px; }
+.ig-link-checker__header h2 { font-size: 1.15rem; color: #262626; margin-bottom: 4px; }
+.ig-link-checker__header p { color: #8e8e8e; font-size: 0.85rem; }
+.ig-link-checker__icon { font-size: 1.8rem; margin-bottom: 8px; }
+.ig-link-checker__form { display: flex; gap: 8px; margin-bottom: 12px; }
+.ig-link-checker__input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fafafa;
+  border: 1px solid #dbdbdb;
+  border-radius: 6px;
+  padding: 0 12px;
+  color: #8e8e8e;
+}
+.ig-link-checker__input-wrap input {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 10px 0;
+  font-size: 0.88rem;
+  color: #262626;
+  outline: none;
+}
+.ig-link-checker__input-wrap input::placeholder { color: #8e8e8e; }
+.ig-link-checker__btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #0095f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.ig-link-checker__btn:hover { background: #1877f2; }
+.ig-link-checker__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 0.8rem;
+  color: #8e8e8e;
+}
+.ig-link-checker__examples .link-ex {
+  background: #efefef;
+  border: 1px solid #dbdbdb;
+  border-radius: 16px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  color: #262626;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ig-link-checker__examples .link-ex:hover { background: #dbdbdb; }
+
+/* Link results */
+.ig-link-checker .link-result { margin-top: 16px; }
+.ig-link-checker .link-loading { text-align: center; padding: 16px; color: #8e8e8e; }
+.ig-link-checker .link-result__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.ig-link-checker .link-result__header--safe { background: #f0fdf4; border: 1px solid #86efac; }
+.ig-link-checker .link-result__header--danger { background: #fef2f2; border: 1px solid #fca5a5; }
+.ig-link-checker .link-result__header--warning { background: #fffbeb; border: 1px solid #fcd34d; }
+.ig-link-checker .link-result__header--unknown { background: #f0f9ff; border: 1px solid #93c5fd; }
+.ig-link-checker .link-result__icon { font-size: 1.5rem; }
+.ig-link-checker .link-result__level { font-weight: 700; font-size: 0.9rem; color: #262626; }
+.ig-link-checker .link-result__domain { font-size: 0.8rem; color: #8e8e8e; font-family: monospace; }
+
+.ig-link-checker .link-result__info {
+  background: #fafafa;
+  border: 1px solid #dbdbdb;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  color: #262626;
+}
+.ig-link-checker .link-info-row { padding: 3px 0; }
+.ig-link-checker .link-info-row span { color: #8e8e8e; }
+.ig-link-checker .link-result__reasons { display: flex; flex-direction: column; gap: 4px; }
+.ig-link-checker .link-reason {
+  padding: 8px 12px;
+  background: #fafafa;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: #262626;
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 875px) {
+  .ig-phones { display: none; }
+  .ig-layout { padding: 24px 16px; min-height: auto; }
+  .ig-login-panel { width: 100%; max-width: 350px; }
+}
+@media (max-width: 450px) {
+  .ig-login-card {
+    padding: 28px 20px 16px;
+    border: none;
+    border-top: 1px solid #dbdbdb;
+    border-bottom: 1px solid #dbdbdb;
+    border-radius: 0;
+  }
+  .ig-signup-card { border: none; border-top: 1px solid #dbdbdb; border-bottom: 1px solid #dbdbdb; border-radius: 0; }
+  .ig-page { background: #fff; }
+  .ig-edu-banner { font-size: 0.75rem; padding: 8px 12px; }
+  .ig-link-checker { border-radius: 0; border-left: none; border-right: none; padding: 20px 16px; }
+  .ig-link-checker__form { flex-direction: column; }
+}

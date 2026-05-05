@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}API Vulnerability Lab — BOLA Demo{% endblock %}
+{% block body_class %}page-api{% endblock %}
+
+{% block content %}
+<div class="lab-header lab-header--red">
+    <div class="lab-header-icon">🔓</div>
+    <div>
+        <div class="lab-header-tag">OWASP API1:2023 · BOLA</div>
+        <h1 class="lab-header-title">API Vulnerability Simulation</h1>
+        <p class="lab-header-subtitle">Compare a vulnerable (no-auth) endpoint against a JWT-secured one in real time.
+        </p>
+    </div>
+</div>
+
+<div class="lab-body">
+
+    <!-- Live Demo -->
+    <h2 class="section-title"><span class="icon">⚡</span> Live API Endpoints</h2>
+    <div class="demo-grid">
+
+        <!-- Vulnerable -->
+        <div class="card endpoint-card vulnerable" id="vuln-card">
+            <div class="endpoint-card__header">
+                <span class="endpoint-card__status"></span>
+                <span class="endpoint-card__title">Endpoint A — Vulnerable</span>
+            </div>
+            <div class="endpoint-card__route">GET /api-lab/api/user/&lt;user_id&gt;</div>
+            <label for="vuln-uid">User ID (1–5)</label>
+            <input type="number" id="vuln-uid" min="1" max="5" value="1" />
+            <button class="btn btn--danger" onclick="fetchVulnerable()">🔓 Fetch Without Auth</button>
+            <div class="response-box" id="vuln-response">Response will appear here…</div>
+        </div>
+
+        <!-- Secured -->
+        <div class="card endpoint-card secured" id="sec-card">
+            <div class="endpoint-card__header">
+                <span class="endpoint-card__status"></span>
+                <span class="endpoint-card__title">Endpoint B — Secured</span>
+            </div>
+            <div class="endpoint-card__route">GET /api-lab/api/secure/user/&lt;user_id&gt;</div>
+            <label for="sec-username">Username</label>
+            <select id="sec-username">
+                <option value="alice">alice</option>
+                <option value="bob">bob</option>
+                <option value="carol">carol</option>
+                <option value="dave">dave</option>
+                <option value="eve">eve</option>
+            </select>
+            <label for="sec-password">Password</label>
+            <input type="password" id="sec-password" placeholder="Enter password…" />
+            <button class="btn btn--login" onclick="doLogin()">🔑 Login &amp; Get JWT</button>
+            <div class="token-display" id="jwt-display" style="display:none;"></div>
+            <label for="sec-uid">User ID (1–5)</label>
+            <input type="number" id="sec-uid" min="1" max="5" value="1" />
+            <button class="btn btn--success" onclick="fetchSecured()">🔒 Fetch With JWT</button>
+            <div class="response-box" id="sec-response">Response will appear here…</div>
+        </div>
+    </div>
+
+    <!-- Commentary -->
+    <h2 class="section-title"><span class="icon">📋</span> Technical Commentary</h2>
+    <div class="commentary">
+        <div class="card commentary-card">
+            <h3>🐦 Twitter 2022 API Breach</h3>
+            <p>In early 2022, attackers exploited a BOLA vulnerability in Twitter's internal API that allowed anyone to
+                submit an email address or phone number and retrieve the associated account ID — without authentication.
+            </p>
+            <div class="highlight-box warning">
+                <strong>CVE Pattern:</strong> The vulnerable endpoint accepted user-controlled identifiers and returned
+                sensitive account data with <em>no session token or API key validation</em>, enabling mass scraping of
+                ~5.4 million user records.
+            </div>
+            <p><strong>How Endpoint A mirrors this flaw:</strong></p>
+            <ul>
+                <li>No <code>Authorization</code> header is checked</li>
+                <li>Any visitor can enumerate IDs from 1 → N</li>
+                <li>PII (name, email, phone) is returned to unauthenticated callers</li>
+                <li>No rate limiting or anomaly detection exists</li>
+            </ul>
+        </div>
+        <div class="card commentary-card">
+            <h3>🛡️ How Endpoint B Mitigates BOLA</h3>
+            <ul>
+                <li><strong>Authentication:</strong> A valid JWT must be presented in the
+                    <code>Authorization: Bearer &lt;token&gt;</code> header</li>
+                <li><strong>Token Validation:</strong> The server verifies the JWT signature, expiry, and payload before
+                    processing</li>
+                <li><strong>Authorization:</strong> The server compares the token's <code>user_id</code> with the
+                    requested <code>user_id</code> in the URL — if they don't match, access is denied with
+                    <strong>403 Forbidden</strong></li>
+                <li><strong>Identity Binding:</strong> The token carries the authenticated user's identity, enabling
+                    audit trails</li>
+                <li><strong>Fail-Closed Design:</strong> Missing or invalid tokens result in 401/403 — no data is ever
+                    returned to unauthenticated or unauthorized callers</li>
+            </ul>
+            <div class="highlight-box">
+                <strong>Key Principle:</strong> Never trust user-supplied identifiers alone. Always verify the caller's
+                identity <em>and</em> authorization level independently on the server side. Authentication ≠ Authorization.
+            </div>
+        </div>
+    </div>
+
+    <!-- NIST Table -->
+    <h2 class="section-title"><span class="icon">🏛️</span> NIST Cybersecurity Framework Alignment</h2>
+    <div class="card" style="margin-bottom: 32px;">
+        <table class="nist-table">
+            <thead>
+                <tr>
+                    <th>Function</th>
+                    <th>Category</th>
+                    <th>Control</th>
+                    <th>How It Mitigates BOLA</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="nist-badge protect">PROTECT</span></td>
+                    <td>PR.AC — Access Control</td>
+                    <td>Enforce authentication on every API endpoint</td>
+                    <td>Requires a valid JWT before returning any data, eliminating unauthenticated enumeration</td>
+                </tr>
+                <tr>
+                    <td><span class="nist-badge protect">PROTECT</span></td>
+                    <td>PR.DS — Data Security</td>
+                    <td>Classify and protect PII at the API layer</td>
+                    <td>Sensitive fields (email, phone) are never exposed without verified authorization</td>
+                </tr>
+                <tr>
+                    <td><span class="nist-badge detect">DETECT</span></td>
+                    <td>DE.CM — Continuous Monitoring</td>
+                    <td>Log and monitor all API access attempts</td>
+                    <td>JWT payloads enable per-user audit trails; anomalous enumeration patterns trigger alerts</td>
+                </tr>
+                <tr>
+                    <td><span class="nist-badge detect">DETECT</span></td>
+                    <td>DE.AE — Anomaly &amp; Event Analysis</td>
+                    <td>Detect sequential ID enumeration</td>
+                    <td>Rate-limiting and pattern detection identify mass-scraping attempts before data is exfiltrated
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    let currentJWT = null;
+    const DEMO_PASSWORDS = { alice: "password123", bob: "password456", carol: "password789", dave: "password000", eve: "password111" };
+
+    function formatJSON(obj) { return JSON.stringify(obj, null, 2); }
+    function setResponse(id, text, type) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.className = "response-box" + (type ? " " + type : "");
+    }
+
+    async function fetchVulnerable() {
+        const uid = document.getElementById("vuln-uid").value;
+        setResponse("vuln-response", "Fetching…");
+        try {
+            const res = await fetch(`/api-lab/api/user/${uid}`);
+            const data = await res.json();
+            setResponse("vuln-response", formatJSON(data), "error");
+        } catch (e) { setResponse("vuln-response", "Network error: " + e.message, "error"); }
+    }
+
+    async function doLogin() {
+        const username = document.getElementById("sec-username").value;
+        let password = document.getElementById("sec-password").value.trim() || DEMO_PASSWORDS[username];
+        document.getElementById("sec-password").value = password;
+        setResponse("sec-response", "Logging in…");
+        try {
+            const res = await fetch("/api-lab/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                currentJWT = data.token;
+                const jd = document.getElementById("jwt-display");
+                jd.style.display = "block";
+                jd.textContent = "🔑 " + currentJWT;
+                setResponse("sec-response", "✅ Login successful! JWT obtained.\n\n" + formatJSON(data), "success");
+            } else {
+                setResponse("sec-response", "❌ Login failed.\n\n" + formatJSON(data), "error");
+            }
+        } catch (e) { setResponse("sec-response", "Network error: " + e.message, "error"); }
+    }
+
+    async function fetchSecured() {
+        if (!currentJWT) { setResponse("sec-response", "⚠️ Please login first to obtain a JWT.", "error"); return; }
+        const uid = document.getElementById("sec-uid").value;
+        setResponse("sec-response", "Fetching with JWT…");
+        try {
+            const res = await fetch(`/api-lab/api/secure/user/${uid}`, { headers: { Authorization: `Bearer ${currentJWT}` } });
+            const data = await res.json();
+            setResponse("sec-response", formatJSON(data), res.ok ? "success" : "error");
+        } catch (e) { setResponse("sec-response", "Network error: " + e.message, "error"); }
+    }
+
+    document.getElementById("sec-username").addEventListener("change", function () {
+        document.getElementById("sec-password").value = DEMO_PASSWORDS[this.value] || "";
+    });
+    document.getElementById("sec-password").value = DEMO_PASSWORDS["alice"];
+</script>
+{% endblock %}

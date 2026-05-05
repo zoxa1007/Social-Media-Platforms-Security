@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Two-Factor Authentication Education{% endblock %}
+
+{% block content %}
+<div class="edu-container">
+    <section class="edu-hero">
+        <h1>🛡️ Two-Factor Authentication (2FA)</h1>
+        <p class="hero-subtitle">Understanding why 2FA is your strongest defence against phishing</p>
+    </section>
+
+    <section class="edu-section">
+        <h2>What is Two-Factor Authentication?</h2>
+        <p>Two-Factor Authentication requires <strong>two different types of evidence</strong> (factors) to verify your
+            identity. Even if an attacker steals your password, they cannot access your account without the second
+            factor.</p>
+        <div class="factor-grid">
+            <div class="factor-card">
+                <div class="factor-icon">🧠</div>
+                <h3>Factor 1: Knowledge</h3>
+                <p><strong>Something you know</strong></p>
+                <ul>
+                    <li>Password</li>
+                    <li>PIN</li>
+                    <li>Security question</li>
+                </ul>
+                <div class="factor-tag tag-vulnerable">Vulnerable to phishing</div>
+            </div>
+            <div class="factor-card">
+                <div class="factor-icon">📱</div>
+                <h3>Factor 2: Possession</h3>
+                <p><strong>Something you have</strong></p>
+                <ul>
+                    <li>Smartphone (OTP app)</li>
+                    <li>Hardware security key</li>
+                    <li>SMS code (weaker)</li>
+                </ul>
+                <div class="factor-tag tag-secure">Resistant to phishing</div>
+            </div>
+            <div class="factor-card">
+                <div class="factor-icon">👆</div>
+                <h3>Factor 3: Inherence</h3>
+                <p><strong>Something you are</strong></p>
+                <ul>
+                    <li>Fingerprint</li>
+                    <li>Face recognition</li>
+                    <li>Iris scan</li>
+                </ul>
+                <div class="factor-tag tag-secure">Cannot be phished</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="edu-section">
+        <h2>Attack Flow: Without 2FA vs. With 2FA</h2>
+        <div class="comparison-grid">
+            <div class="flow-card flow-vulnerable">
+                <h3>❌ Without 2FA — Attack Succeeds</h3>
+                <div class="flow-steps">
+                    <div class="flow-step"><span class="flow-num">1</span><span>Attacker sends phishing link</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step"><span class="flow-num">2</span><span>Victim enters username + password</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step"><span class="flow-num">3</span><span>Attacker captures credentials</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step step-danger"><span class="flow-num">4</span><span>Attacker logs into real
+                            account ✅</span></div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step step-danger"><span class="flow-num">5</span><span>Account compromised! Data
+                            stolen 💀</span></div>
+                </div>
+            </div>
+            <div class="flow-card flow-secure">
+                <h3>✅ With 2FA — Attack Blocked</h3>
+                <div class="flow-steps">
+                    <div class="flow-step"><span class="flow-num">1</span><span>Attacker sends phishing link</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step"><span class="flow-num">2</span><span>Victim enters username + password</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step"><span class="flow-num">3</span><span>Attacker captures credentials</span>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step step-blocked"><span class="flow-num">4</span><span>Attacker tries to log in →
+                            <strong>2FA code required!</strong></span></div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step step-safe"><span class="flow-num">5</span><span>Attacker doesn't have victim's
+                            phone 🔒 BLOCKED</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="edu-section">
+        <h2>Types of 2FA — Ranked by Security</h2>
+        <div class="twofa-types">
+            <div class="type-card type-best">
+                <div class="type-rank">🥇 Most Secure</div>
+                <h3>Hardware Security Keys</h3>
+                <p>Physical USB/NFC devices (e.g., YubiKey). They use cryptographic challenge-response and are
+                    <strong>immune to phishing</strong> because they verify the website's domain.
+                </p>
+                <div class="type-example">Example: YubiKey, Google Titan Key</div>
+            </div>
+            <div class="type-card type-good">
+                <div class="type-rank">🥈 Very Secure</div>
+                <h3>Authenticator Apps (TOTP)</h3>
+                <p>Apps that generate a <strong>time-based one-time password</strong> (TOTP) every 30 seconds. The code
+                    is generated offline and never transmitted over a network.</p>
+                <div class="type-example">Example: Google Authenticator, Authy, Microsoft Authenticator</div>
+            </div>
+            <div class="type-card type-ok">
+                <div class="type-rank">🥉 Better Than Nothing</div>
+                <h3>SMS-Based 2FA</h3>
+                <p>A one-time code sent via text message. While better than no 2FA, SMS is vulnerable to
+                    <strong>SIM-swapping attacks</strong> where an attacker ports your phone number to their device.
+                </p>
+                <div class="type-example">Example: 6-digit code via text message</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="edu-section">
+        <h2>Why 2FA Defeats This Phishing Attack</h2>
+        <div class="defeat-grid">
+            <div class="defeat-card">
+                <div class="defeat-icon">🔑</div>
+                <h3>Passwords Are Not Enough</h3>
+                <p>As this demo showed, passwords can be <strong>easily captured</strong> by fake login pages. A
+                    password alone is a single point of failure.</p>
+            </div>
+            <div class="defeat-card">
+                <div class="defeat-icon">⏱️</div>
+                <h3>Time-Limited Codes</h3>
+                <p>TOTP codes expire every <strong>30 seconds</strong>. Even if an attacker intercepts one, it will be
+                    expired by the time they try to use it.</p>
+            </div>
+            <div class="defeat-card">
+                <div class="defeat-icon">📍</div>
+                <h3>Physical Separation</h3>
+                <p>The attacker would need <strong>physical access</strong> to your phone or security key — something a
+                    remote phishing attack cannot achieve.</p>
+            </div>
+            <div class="defeat-card">
+                <div class="defeat-icon">🌐</div>
+                <h3>Domain Binding</h3>
+                <p>Hardware keys verify the <strong>website's domain</strong>. A phishing site on
+                    <code>instagran.com</code> would fail the cryptographic check that expects
+                    <code>instagram.com</code>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="edu-section">
+        <h2>🔒 Best Practices for Users</h2>
+        <div class="practices-list">
+            <div class="practice"><span class="practice-num">01</span>
+                <div>
+                    <h3>Enable 2FA on every account</h3>
+                    <p>Prioritise authenticator apps or hardware keys over SMS.</p>
+                </div>
+            </div>
+            <div class="practice"><span class="practice-num">02</span>
+                <div>
+                    <h3>Check the URL before logging in</h3>
+                    <p>Always verify you're on the legitimate domain. Look for subtle misspellings.</p>
+                </div>
+            </div>
+            <div class="practice"><span class="practice-num">03</span>
+                <div>
+                    <h3>Never click login links from emails</h3>
+                    <p>Navigate directly to the website by typing the URL or using a bookmark.</p>
+                </div>
+            </div>
+            <div class="practice"><span class="practice-num">04</span>
+                <div>
+                    <h3>Use a password manager</h3>
+                    <p>Password managers auto-fill only on the correct domain, effectively detecting phishing sites.</p>
+                </div>
+            </div>
+            <div class="practice"><span class="practice-num">05</span>
+                <div>
+                    <h3>Use unique passwords per site</h3>
+                    <p>If one password is phished, your other accounts remain safe.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="edu-footer-links">
+        <a href="{{ url_for('phishing_login') }}" class="btn btn-outline">← Back to Phishing Demo</a>
+        <a href="{{ url_for('phishing_view_credentials') }}" class="btn btn-secondary">View Captured Data</a>
+    </div>
+</div>
+{% endblock %}

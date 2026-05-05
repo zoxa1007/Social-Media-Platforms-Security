@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+{% block title %}CyberLab — 2FA Authentication Lab{% endblock %}
+{% block body_class %}page-twofa{% endblock %}
+
+{% block head %}
+<style>
+  .footer {
+    display: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tfa-lab">
+
+  <!-- Header -->
+  <div class="tfa-header">
+    <span class="tfa-header__badge">LAB 4 — Two-Factor Authentication</span>
+    <h1 class="tfa-header__title">2FA <span class="tfa-accent">Authentication Lab</span></h1>
+    <p class="tfa-header__sub">Experience how two-factor authentication works through hands-on simulation</p>
+    <div class="tfa-cred-hint">
+      <span>Demo login:</span>
+      <code>admin</code> / <code>admin123</code>
+      <span class="tfa-cred-sep">|</span>
+      <span>2FA PIN:</span> <code>2427307</code>
+    </div>
+  </div>
+
+  <!-- Split Panels -->
+  <div class="tfa-panels">
+
+    <!-- ═══ LEFT: UNPROTECTED ═══ -->
+    <div class="tfa-panel tfa-panel--unsafe">
+      <div class="tfa-panel__header tfa-panel__header--unsafe">
+        <div class="tfa-panel__icon tfa-panel__icon--unsafe">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="1.8" />
+            <path d="M7 11V7C7 4.24 9.24 2 12 2C14.76 2 17 4.24 17 7" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="tfa-panel__title">2FA <span>Disabled</span></h2>
+          <p class="tfa-panel__sub">Unprotected system</p>
+        </div>
+        <span class="tfa-status-badge tfa-status-badge--danger">UNSAFE</span>
+      </div>
+
+      <!-- Login form -->
+      <div id="unsafe-login-view">
+        <form id="unsafe-form" class="tfa-form" onsubmit="return false;">
+          <div class="tfa-input-group">
+            <label>Username</label>
+            <input type="text" id="unsafe-user" value="admin" placeholder="Username" autocomplete="off">
+          </div>
+          <div class="tfa-input-group">
+            <label>Password</label>
+            <input type="password" id="unsafe-pass" value="admin123" placeholder="Password">
+          </div>
+          <button type="submit" class="tfa-btn tfa-btn--unsafe" id="unsafe-btn" onclick="unsafeLogin()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M15 3H20C20.55 3 21 3.45 21 4V20C21 20.55 20.55 21 20 21H15" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" />
+              <path d="M10 17L15 12L10 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+              <path d="M15 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Login (No 2FA)
+          </button>
+        </form>
+        <div id="unsafe-error" class="tfa-msg tfa-msg--error" style="display:none"></div>
+      </div>
+
+      <!-- Dashboard (shown after login) -->
+      <div id="unsafe-dashboard" class="tfa-dashboard" style="display:none">
+        <div class="tfa-dashboard__icon tfa-dashboard__icon--unsafe">⚠️</div>
+        <h3 id="unsafe-welcome"></h3>
+        <p id="unsafe-warning" class="tfa-dashboard__warning"></p>
+        <div class="tfa-dashboard__info">
+          <div class="tfa-info-row"><span>Protection level:</span> <span class="tfa-val-danger">LOW</span></div>
+          <div class="tfa-info-row"><span>2FA status:</span> <span class="tfa-val-danger">Disabled ❌</span></div>
+          <div class="tfa-info-row"><span>Hacker access:</span> <span class="tfa-val-danger">Instant ✅</span></div>
+        </div>
+        <div class="tfa-attack-sim">
+          <h4>🔓 Attack Simulation</h4>
+          <p>A hacker found your password. Let's see what happens:</p>
+          <button class="tfa-btn tfa-btn--attack" onclick="simulateAttack()">Login as Hacker</button>
+          <div id="attack-result" style="display:none" class="tfa-msg tfa-msg--attack"></div>
+        </div>
+        <button class="tfa-btn tfa-btn--outline" onclick="resetUnsafe()">← Go Back</button>
+      </div>
+    </div>
+
+    <!-- Center divider -->
+    <div class="tfa-divider">
+      <div class="tfa-divider__line"></div>
+      <div class="tfa-divider__badge">VS</div>
+      <div class="tfa-divider__line"></div>
+    </div>
+
+    <!-- ═══ RIGHT: PROTECTED WITH 2FA ═══ -->
+    <div class="tfa-panel tfa-panel--secure">
+      <div class="tfa-panel__header tfa-panel__header--secure">
+        <div class="tfa-panel__icon tfa-panel__icon--secure">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="1.8" />
+            <path d="M7 11V7C7 4.24 9.24 2 12 2C14.76 2 17 4.24 17 7V11" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" />
+            <circle cx="12" cy="16.5" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="tfa-panel__title">2FA <span>Enabled</span></h2>
+          <p class="tfa-panel__sub">Protected system</p>
+        </div>
+        <span class="tfa-status-badge tfa-status-badge--safe">SECURE</span>
+      </div>
+
+      <!-- Step 1: Login -->
+      <div id="secure-login-view">
+        <form id="secure-form" class="tfa-form" onsubmit="return false;">
+          <div class="tfa-input-group">
+            <label>Username</label>
+            <input type="text" id="secure-user" value="admin" placeholder="Username" autocomplete="off">
+          </div>
+          <div class="tfa-input-group">
+            <label>Password</label>
+            <input type="password" id="secure-pass" value="admin123" placeholder="Password">
+          </div>
+          <button type="submit" class="tfa-btn tfa-btn--secure" onclick="secureLogin()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 7V12C4 17.52 7.84 22.74 12 24C16.16 22.74 20 17.52 20 12V7L12 2Z" stroke="currentColor"
+                stroke-width="2" />
+            </svg>
+            Login (With 2FA)
+          </button>
+        </form>
+        <div id="secure-error" class="tfa-msg tfa-msg--error" style="display:none"></div>
+
+        <!-- PIN Management -->
+        <div class="tfa-pin-mgmt">
+          <h4>🔧 2FA PIN Settings</h4>
+          <p>Change the 2FA PIN for this demo:</p>
+          <div class="tfa-pin-row">
+            <input type="text" id="new-pin-input" placeholder="New PIN (4-8 digits)" maxlength="8">
+            <button class="tfa-btn tfa-btn--small" onclick="changePin()">Change</button>
+          </div>
+          <div id="pin-msg" class="tfa-msg" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Step 2: 2FA Code Entry -->
+      <div id="secure-2fa-view" style="display:none">
+        <div class="tfa-2fa-prompt">
+          <div class="tfa-2fa-icon">🔐</div>
+          <h3>Enter 2FA Code</h3>
+          <p>Enter the code from your authenticator app</p>
+          <p class="tfa-attempts-info">Attempts: <span id="attempts-left">3</span> / 3</p>
+          <div class="tfa-code-input-wrapper">
+            <input type="text" id="tfa-code" maxlength="8" placeholder="" class="tfa-code-input" autocomplete="off">
+          </div>
+          <button class="tfa-btn tfa-btn--secure" onclick="verify2FA()">Verify</button>
+          <div id="tfa-error" class="tfa-msg tfa-msg--error" style="display:none"></div>
+          <button class="tfa-btn tfa-btn--outline tfa-btn--sm" onclick="backToLogin()">← Back to Login</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Locked Out -->
+      <div id="secure-locked-view" style="display:none">
+        <div class="tfa-locked">
+          <div class="tfa-locked__icon">🔒</div>
+          <h3>Access Blocked!</h3>
+          <p>3 incorrect 2FA codes entered. Account temporarily locked.</p>
+          <div class="tfa-locked__info">
+            <p>In a real system, this would:<br>• Send email/SMS notification to the account owner<br>• Require a cooldown period
+              <br>• Require contacting admin support</p>
+          </div>
+          <button class="tfa-btn tfa-btn--outline" onclick="resetSecure()">Reset for Demo</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Secure Dashboard -->
+      <div id="secure-dashboard" style="display:none">
+        <div class="tfa-dashboard">
+          <div class="tfa-dashboard__icon tfa-dashboard__icon--secure">✅</div>
+          <h3 id="secure-welcome"></h3>
+          <p id="secure-detail" class="tfa-dashboard__success"></p>
+          <div class="tfa-dashboard__info">
+            <div class="tfa-info-row"><span>Protection level:</span> <span class="tfa-val-safe">HIGH</span></div>
+            <div class="tfa-info-row"><span>2FA status:</span> <span class="tfa-val-safe">Enabled ✅</span></div>
+            <div class="tfa-info-row"><span>Hacker access:</span> <span class="tfa-val-safe">Impossible ❌</span></div>
+          </div>
+          <button class="tfa-btn tfa-btn--outline" onclick="resetSecure()">← Go Back</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Educational section -->
+  <div class="tfa-education">
+    <h3>📚 How does 2FA work?</h3>
+    <div class="tfa-edu-grid">
+      <div class="tfa-edu-card">
+        <div class="tfa-edu-num">1</div>
+        <h4>Step 1: Password</h4>
+        <p>Something you know — enter your username and password.</p>
+      </div>
+      <div class="tfa-edu-card">
+        <div class="tfa-edu-num">2</div>
+        <h4>Step 2: Code</h4>
+        <p>Something you have — authenticator app, SMS, or hardware key.</p>
+      </div>
+      <div class="tfa-edu-card">
+        <div class="tfa-edu-num">3</div>
+        <h4>Result</h4>
+        <p>Even if a hacker knows your password, they can't access without the 2FA code. 99.9% of attacks are stopped.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ═══ Unsafe Login ═══ */
+  async function unsafeLogin() {
+    const user = document.getElementById('unsafe-user').value.trim();
+    const pass = document.getElementById('unsafe-pass').value;
+    const errEl = document.getElementById('unsafe-error');
+    errEl.style.display = 'none';
+    try {
+      const res = await fetch('/twofa-lab/login-unsafe', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password: pass })
+      });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('unsafe-login-view').style.display = 'none';
+        document.getElementById('unsafe-dashboard').style.display = 'block';
+        document.getElementById('unsafe-welcome').textContent = data.message;
+        document.getElementById('unsafe-warning').textContent = data.warning;
+      } else {
+        errEl.textContent = data.error;
+        errEl.style.display = 'block';
+      }
+    } catch (e) { errEl.textContent = 'Server error!'; errEl.style.display = 'block'; }
+  }
+
+  function simulateAttack() {
+    const el = document.getElementById('attack-result');
+    el.innerHTML = '🔓 <strong>Hacker successfully logged in!</strong><br>Password: admin123<br>No additional protection was in place. Account compromised.';
+    el.style.display = 'block';
+  }
+
+  function resetUnsafe() {
+    document.getElementById('unsafe-login-view').style.display = 'block';
+    document.getElementById('unsafe-dashboard').style.display = 'none';
+    document.getElementById('attack-result').style.display = 'none';
+  }
+
+  /* ═══ Secure Login ═══ */
+  async function secureLogin() {
+    const user = document.getElementById('secure-user').value.trim();
+    const pass = document.getElementById('secure-pass').value;
+    const errEl = document.getElementById('secure-error');
+    errEl.style.display = 'none';
+    try {
+      const res = await fetch('/twofa-lab/login-secure', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password: pass })
+      });
+      const data = await res.json();
+      if (data.locked) {
+        showLocked();
+      } else if (data.needs_2fa) {
+        document.getElementById('secure-login-view').style.display = 'none';
+        document.getElementById('secure-2fa-view').style.display = 'block';
+        document.getElementById('attempts-left').textContent = data.remaining_attempts;
+      } else {
+        errEl.textContent = data.error;
+        errEl.style.display = 'block';
+      }
+    } catch (e) { errEl.textContent = 'Server error!'; errEl.style.display = 'block'; }
+  }
+
+  async function verify2FA() {
+    const code = document.getElementById('tfa-code').value.trim();
+    const errEl = document.getElementById('tfa-error');
+    errEl.style.display = 'none';
+    try {
+      const res = await fetch('/twofa-lab/verify-2fa', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code })
+      });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('secure-2fa-view').style.display = 'none';
+        document.getElementById('secure-dashboard').style.display = 'block';
+        document.getElementById('secure-welcome').textContent = data.message;
+        document.getElementById('secure-detail').textContent = data.detail;
+      } else if (data.locked) {
+        showLocked();
+      } else {
+        errEl.textContent = data.error;
+        errEl.style.display = 'block';
+        if (data.remaining !== undefined) {
+          document.getElementById('attempts-left').textContent = data.remaining;
+        }
+      }
+    } catch (e) { errEl.textContent = 'Server error!'; errEl.style.display = 'block'; }
+  }
+
+  function showLocked() {
+    document.getElementById('secure-login-view').style.display = 'none';
+    document.getElementById('secure-2fa-view').style.display = 'none';
+    document.getElementById('secure-dashboard').style.display = 'none';
+    document.getElementById('secure-locked-view').style.display = 'block';
+  }
+
+  async function resetSecure() {
+    const user = document.getElementById('secure-user').value.trim() || 'admin';
+    await fetch('/twofa-lab/reset', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user })
+    });
+    document.getElementById('secure-login-view').style.display = 'block';
+    document.getElementById('secure-2fa-view').style.display = 'none';
+    document.getElementById('secure-locked-view').style.display = 'none';
+    document.getElementById('secure-dashboard').style.display = 'none';
+    document.getElementById('tfa-code').value = '';
+    document.getElementById('tfa-error').style.display = 'none';
+  }
+
+  function backToLogin() {
+    document.getElementById('secure-2fa-view').style.display = 'none';
+    document.getElementById('secure-login-view').style.display = 'block';
+  }
+
+  /* ═══ PIN Management ═══ */
+  async function changePin() {
+    const pin = document.getElementById('new-pin-input').value.trim();
+    const user = document.getElementById('secure-user').value.trim() || 'admin';
+    const msgEl = document.getElementById('pin-msg');
+    try {
+      const res = await fetch('/twofa-lab/set-pin', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, pin: pin })
+      });
+      const data = await res.json();
+      msgEl.textContent = data.success ? data.message : data.error;
+      msgEl.className = 'tfa-msg ' + (data.success ? 'tfa-msg--success' : 'tfa-msg--error');
+      msgEl.style.display = 'block';
+      if (data.success) document.getElementById('new-pin-input').value = '';
+    } catch (e) { msgEl.textContent = 'Error!'; msgEl.className = 'tfa-msg tfa-msg--error'; msgEl.style.display = 'block'; }
+  }
+</script>
+{% endblock %}

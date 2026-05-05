@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+{% block title %}Password Security & Hashing Lab{% endblock %}
+{% block body_class %}page-password{% endblock %}
+
+{% block content %}
+<div class="lab-header lab-header--green">
+    <div class="lab-header-icon">🔐</div>
+    <div>
+        <div class="lab-header-tag">NIST SP 800-63B · Password Storage</div>
+        <h1 class="lab-header-title">Password Security & Hashing Lab</h1>
+        <p class="lab-header-subtitle">See the critical difference between plain-text storage, unsalted hashing, and
+            salted SHA-256 hashing — with a live dictionary attack simulation.</p>
+    </div>
+</div>
+
+<div class="lab-body">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         DATABASE SECTIONS — 3 types
+         ═══════════════════════════════════════════════════════════ -->
+
+    <!-- 1. Insecure DB -->
+    <h2 class="section-title"><span class="icon">⚠️</span> Insecure Database — Plain-Text Passwords</h2>
+    <div class="card" style="margin-bottom: 32px; border-left: 3px solid #ef4444;">
+        <div class="table-wrapper">
+            <table class="nist-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Password (EXPOSED!)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in insecure_rows %}
+                    <tr>
+                        <td>{{ row.username }}</td>
+                        <td class="mono highlight-red">{{ row.value }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p style="color:#ef4444; margin-top:12px; font-size:0.9rem;">⚠️ Any database breach immediately exposes all user
+            credentials.</p>
+    </div>
+
+    <!-- 2. Hashed DB (no salt) -->
+    <h2 class="section-title"><span class="icon">🟡</span> Hashed Database — SHA-256 (No Salt)</h2>
+    <div class="card" style="margin-bottom: 32px; border-left: 3px solid #f59e0b;">
+        <div class="table-wrapper">
+            <table class="nist-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>SHA-256 Hash</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in hashed_rows %}
+                    <tr>
+                        <td>{{ row.username }}</td>
+                        <td class="mono" style="font-size:0.75rem;">{{ row.hash }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p style="color:#f59e0b; margin-top:12px; font-size:0.9rem;">⚠️ Hash = SHA-256(Password) — Same passwords always
+            produce the same hash. Vulnerable to rainbow tables & dictionary attacks!</p>
+    </div>
+
+    <!-- 3. Secure DB (salt + hash) -->
+    <h2 class="section-title"><span class="icon">✅</span> Secure Database — Salted SHA-256 Hashes</h2>
+    <div class="card" style="margin-bottom: 32px; border-left: 3px solid #22c55e;">
+        <div class="table-wrapper">
+            <table class="nist-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Salt</th>
+                        <th>SHA-256 Hash</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in secure_rows %}
+                    <tr>
+                        <td>{{ row.username }}</td>
+                        <td class="mono" style="font-size:0.75rem; color:#60a5fa;">{{ row.salt }}</td>
+                        <td class="mono" style="font-size:0.75rem;">{{ row.hash }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p style="color:#22c55e; margin-top:12px; font-size:0.9rem;">✅ Hash = SHA-256(Password + Salt) — Even identical
+            passwords produce different hashes. Rainbow tables useless!</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         DICTIONARY ATTACK — 3 boxes
+         ═══════════════════════════════════════════════════════════ -->
+    <h2 class="section-title"><span class="icon">🔓</span> Dictionary Attack Simulation</h2>
+    <p style="color:var(--text-secondary); margin-bottom: 20px;">Dictionary of <strong>{{ dict_size }}</strong> common
+        passwords tested against all three databases.</p>
+
+    <div class="attack-grid-3">
+
+        <!-- ── Box 1: Plain-Text Attack ── -->
+        <div class="card" style="border-top: 3px solid #ef4444;">
+            <h3 style="color:#ef4444; font-size:1rem; margin-bottom:12px;">⚠️ Plain-Text — Attack Results</h3>
+            <div class="pw-stats-grid">
+                <div class="pw-stat">
+                    <div class="pw-stat-value" style="color:#ef4444;">{{ cracked_insecure|length }} / 5</div>
+                    <div class="pw-stat-label">Cracked</div>
+                </div>
+                <div class="pw-stat">
+                    <div class="pw-stat-value">{{ attempts_insecure }}</div>
+                    <div class="pw-stat-label">Attempts</div>
+                </div>
+                <div class="pw-stat">
+                    <div class="pw-stat-value">{{ time_insecure }}s</div>
+                    <div class="pw-stat-label">Time</div>
+                </div>
+            </div>
+            {% if cracked_insecure %}
+            <div class="table-wrapper" style="margin-top: 16px;">
+                <table class="nist-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Cracked Password</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in cracked_insecure %}
+                        <tr>
+                            <td>{{ c.username }}</td>
+                            <td class="mono highlight-red">{{ c.password }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            <div class="attack-verdict verdict-fail">
+                <span>💀</span> All passwords instantly exposed!
+            </div>
+        </div>
+
+        <!-- ── Box 2: Unsalted Hash Attack ── -->
+        <div class="card" style="border-top: 3px solid #f59e0b;">
+            <h3 style="color:#f59e0b; font-size:1rem; margin-bottom:12px;">🟡 Hash (No Salt) — Attack Results</h3>
+            <div class="pw-stats-grid">
+                <div class="pw-stat">
+                    <div class="pw-stat-value" style="color:#f59e0b;">{{ cracked_hashed|length }} / 5</div>
+                    <div class="pw-stat-label">Cracked</div>
+                </div>
+                <div class="pw-stat">
+                    <div class="pw-stat-value">{{ attempts_hashed }}</div>
+                    <div class="pw-stat-label">Attempts</div>
+                </div>
+                <div class="pw-stat">
+                    <div class="pw-stat-value">{{ time_hashed }}s</div>
+                    <div class="pw-stat-label">Time</div>
+                </div>
+            </div>
+            {% if cracked_hashed %}
+            <div class="table-wrapper" style="margin-top: 16px;">
+                <table class="nist-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Cracked Password</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in cracked_hashed %}
+                        <tr>
+                            <td>{{ c.username }}</td>
+                            <td class="mono highlight-red">{{ c.password }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            <div class="attack-verdict verdict-fail">
+                <span>⚠️</span> Hashes cracked via dictionary matching!
+            </div>
+        </div>
+
+        <!-- ── Box 3: Salted Hash Attack (UNCRACKABLE) ── -->
+        <div class="card" style="border-top: 3px solid #22c55e;">
+            <h3 style="color:#22c55e; font-size:1rem; margin-bottom:12px;">✅ Salt + Hash — Attack Results</h3>
+            <div class="pw-stats-grid">
+                <div class="pw-stat">
+                    <div class="pw-stat-value" style="color:#22c55e;">{{ cracked_secure|length }} / 5</div>
+                    <div class="pw-stat-label">Cracked</div>
+                </div>
+                <div class="pw-stat">
+                    <div class="pw-stat-value">{{ attempts_secure }}</div>
+                    <div class="pw-stat-label">Attempts</div>
+                </div>
+                <div class="pw-stat">
+                    <div class="pw-stat-value">{{ time_secure }}s</div>
+                    <div class="pw-stat-label">Time</div>
+                </div>
+            </div>
+            {% if cracked_secure %}
+            <div class="table-wrapper" style="margin-top: 16px;">
+                <table class="nist-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Cracked Password</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in cracked_secure %}
+                        <tr>
+                            <td>{{ c.username }}</td>
+                            <td class="mono highlight-red">{{ c.password }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="no-crack-box">
+                <div class="no-crack-icon">🛡️</div>
+                <div class="no-crack-text">No passwords cracked!</div>
+                <div class="no-crack-sub">Salt makes each hash unique — dictionary & rainbow table attacks fail
+                    completely.</div>
+            </div>
+            {% endif %}
+            <div class="attack-verdict verdict-pass">
+                <span>🔒</span> Salt protection — attack failed!
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         INTERACTIVE DEMO — Password Hashing
+         ═══════════════════════════════════════════════════════════ -->
+    <h2 class="section-title" id="interactive-demo" style="margin-top:40px; scroll-margin-top:80px"><span class="icon">🧪</span> Interactive Demo — Password Hashing
+    </h2>
+    <p style="color:var(--text-secondary); margin-bottom:20px;">Enter any password and see all 3 storage methods in real
+        time.</p>
+
+    <div class="card pwd-demo-card" style="border-left:3px solid #a855f7;">
+        <div class="pwd-demo-input-section">
+            <div class="pwd-demo-input-row">
+                <div class="pwd-demo-input-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="1.6" />
+                        <path d="M7 11V7C7 4.24 9.24 2 12 2C14.76 2 17 4.24 17 7V11" stroke="currentColor"
+                            stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                    <input type="text" id="demo-password" placeholder="Enter a password... e.g.: password123"
+                        autocomplete="off">
+                </div>
+                <button class="pwd-demo-btn" onclick="hashDemo()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    Hash it
+                </button>
+            </div>
+            <div class="pwd-demo-quick">
+                <span>Try these:</span>
+                <button class="pwd-ex" onclick="setDemoPw('password123')">password123</button>
+                <button class="pwd-ex" onclick="setDemoPw('qwerty')">qwerty</button>
+                <button class="pwd-ex" onclick="setDemoPw('MyS3cur3P@ss!')">MyS3cur3P@ss!</button>
+                <button class="pwd-ex" onclick="setDemoPw('iloveyou')">iloveyou</button>
+                <button class="pwd-ex" onclick="setDemoPw('X9#kL2mN$vP')">X9#kL2mN$vP</button>
+            </div>
+        </div>
+
+        <div id="demo-result" style="display:none">
+            <!-- Dictionary check -->
+            <div id="demo-dict-msg" class="pwd-demo-dict-msg"></div>
+
+            <!-- 3 columns -->
+            <div class="pwd-demo-grid">
+                <!-- Plain Text -->
+                <div class="pwd-demo-col pwd-demo-col--plain">
+                    <div class="pwd-demo-col__header pwd-demo-col__header--plain">
+                        <span>⚠️</span> Plain Text
+                    </div>
+                    <div class="pwd-demo-col__label">Stored in database:</div>
+                    <div class="pwd-demo-col__value pwd-demo-val--plain" id="demo-plain"></div>
+                    <div class="pwd-demo-col__verdict pwd-demo-verdict--fail">
+                        💀 Hacker sees it instantly
+                    </div>
+                    <div class="pwd-demo-col__explain">
+                        If the database is breached, the password is fully exposed. No protection at all.
+                    </div>
+                </div>
+
+                <!-- Unsalted Hash -->
+                <div class="pwd-demo-col pwd-demo-col--hash">
+                    <div class="pwd-demo-col__header pwd-demo-col__header--hash">
+                        <span>🟡</span> SHA-256 Hash
+                    </div>
+                    <div class="pwd-demo-col__label">Stored in database:</div>
+                    <div class="pwd-demo-col__value pwd-demo-val--hash" id="demo-hash"></div>
+                    <div class="pwd-demo-col__verdict pwd-demo-verdict--warn">
+                        ⚠️ Crackable via dictionary attack
+                    </div>
+                    <div class="pwd-demo-col__explain">
+                        Same password → always same hash. Can be found using rainbow tables.
+                    </div>
+                </div>
+
+                <!-- Salted Hash -->
+                <div class="pwd-demo-col pwd-demo-col--salted">
+                    <div class="pwd-demo-col__header pwd-demo-col__header--salted">
+                        <span>✅</span> Salt + SHA-256
+                    </div>
+                    <div class="pwd-demo-col__label">Salt:</div>
+                    <div class="pwd-demo-col__value pwd-demo-val--salt" id="demo-salt"></div>
+                    <div class="pwd-demo-col__label" style="margin-top:8px">Hash:</div>
+                    <div class="pwd-demo-col__value pwd-demo-val--hash" id="demo-salted-hash"></div>
+                    <div class="pwd-demo-col__verdict pwd-demo-verdict--pass">
+                        🛡️ Uncrackable
+                    </div>
+                    <div class="pwd-demo-col__explain">
+                        New salt each time = new hash. Rainbow tables don't work.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Same password, different salts demo -->
+            <div class="pwd-demo-repeat" id="demo-repeat" style="display:none">
+                <h4>🔄 Same password — different salt and hash</h4>
+                <p>Hash the same password again — the salt and hash will be different every time!</p>
+                <div class="pwd-demo-repeat-grid" id="demo-repeat-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Educational Note -->
+    <div class="card commentary-card" style="margin-top: 32px;">
+        <h3>📚 Key Takeaways</h3>
+        <div class="highlight-box warning">
+            <strong>Note:</strong> The unsalted hash database was cracked because the attacker simply hashes each
+            dictionary word and compares it to stored hashes. With salt, each password gets a unique random value
+            added — making precomputed attacks impossible.
+        </div>
+        <ul>
+            <li><strong>NEVER</strong> store passwords in plain text — plain text = instant exposure upon breach</li>
+            <li><strong>NEVER</strong> hash without salt — identical passwords produce identical hashes, vulnerable to
+                rainbow tables</li>
+            <li><strong>ALWAYS</strong> use salted hashing — formula: <code>Hash = SHA-256(Password + Salt)</code></li>
+            <li>The unique salt per user <strong>prevents rainbow table attacks</strong> and makes dictionary attacks
+                exponentially harder</li>
+            <li>In production, use <strong>slow</strong> hashing algorithms: bcrypt, scrypt, or Argon2</li>
+            <li>Enable <strong>Multi-Factor Authentication (MFA)</strong> as a critical second layer of defence</li>
+        </ul>
+        <div class="highlight-box">
+            <em>"If you reuse passwords, you're only as secure as the least secure service you've ever signed up
+                for."</em>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let hashCount = 0;
+
+    function setDemoPw(pw) {
+        document.getElementById('demo-password').value = pw;
+        hashDemo();
+    }
+
+    async function hashDemo() {
+        const pw = document.getElementById('demo-password').value.trim();
+        if (!pw) return;
+
+        try {
+            const res = await fetch('/password-lab/hash-demo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pw })
+            });
+            const data = await res.json();
+            if (data.error) return;
+
+            document.getElementById('demo-result').style.display = 'block';
+
+            // Dictionary check
+            const dictEl = document.getElementById('demo-dict-msg');
+            dictEl.textContent = data.dict_warning;
+            dictEl.className = 'pwd-demo-dict-msg ' + (data.in_dictionary ? 'pwd-demo-dict--danger' : 'pwd-demo-dict--safe');
+
+            // Values
+            document.getElementById('demo-plain').textContent = data.password;
+            document.getElementById('demo-hash').textContent = data.unsalted_hash;
+            document.getElementById('demo-salt').textContent = data.salt;
+            document.getElementById('demo-salted-hash').textContent = data.salted_hash;
+
+            // Track repeated hashes
+            hashCount++;
+            if (hashCount >= 2) {
+                const repeatEl = document.getElementById('demo-repeat');
+                repeatEl.style.display = 'block';
+                const grid = document.getElementById('demo-repeat-grid');
+                const item = document.createElement('div');
+                item.className = 'pwd-demo-repeat-item';
+                item.innerHTML = `<span class="pwd-repeat-num">#${hashCount}</span>
+                <span class="pwd-repeat-salt">${data.salt.slice(0, 12)}…</span>
+                <span class="pwd-repeat-hash">${data.salted_hash.slice(0, 20)}…</span>`;
+                grid.appendChild(item);
+                if (grid.children.length > 5) grid.removeChild(grid.firstChild);
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    // Allow Enter key
+    document.getElementById('demo-password')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') hashDemo();
+    });
+</script>
+{% endblock %}

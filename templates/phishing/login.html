@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}Phishing Simulation — Fake Instagram Login{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='instagram.css') }}" />
+{% endblock %}
+
+{% block content %}
+<!-- Educational Warning Banner (Toggleable) -->
+<div class="ig-edu-banner" id="eduBanner">
+    <div class="ig-edu-banner__inner">
+        <span class="ig-edu-banner__icon">⚠️</span>
+        <span class="ig-edu-banner__text">
+            <strong>CONTROLLED SIMULATION</strong> — This is <strong>NOT</strong> the real Instagram.
+            Credentials entered here are captured to demonstrate phishing attacks.
+        </span>
+        <a href="{{ url_for('phishing_education') }}" class="ig-edu-banner__link">Learn about 2FA →</a>
+        <button class="ig-edu-banner__toggle" onclick="toggleBanner()" title="Minimize warning">✕</button>
+    </div>
+</div>
+<button class="ig-edu-banner__restore" id="restoreBanner" style="display:none" onclick="toggleBanner()">⚠️ Show Warning</button>
+
+<div class="ig-page">
+    <div class="ig-layout">
+        <!-- Phone mockup (left side - desktop only) -->
+        <div class="ig-phones">
+            <div class="ig-phone-frame">
+                <div class="ig-phone-screen">
+                    <div class="ig-phone-screenshot">
+                        <div class="ig-phone-header">
+                            <svg class="ig-phone-logo" viewBox="0 0 175 51" fill="#fff" width="108">
+                                <path d="M101.278 4.09c-2.94 0-5.21.98-6.72 2.91-1.5 1.93-2.26 4.68-2.26 8.15v1.58h-4.39v6.73h4.39v25.37h7.92V23.46h5.85l.87-6.73h-6.72v-1.25c0-1.55.31-2.65.94-3.28.62-.63 1.65-.95 3.07-.95h2.87V4.44c-1.6-.23-3.47-.35-5.82-.35zM37.48 4.15C32.61 4.15 29 5.51 26.4 8.22c-2.62 2.72-3.93 6.53-3.93 11.42v2.04h-5.7v8.72h5.7v32.87h10.27V30.4h7.59l1.13-8.72h-8.72v-1.62c0-2.01.41-3.43 1.22-4.25.81-.82 2.14-1.23 3.98-1.23h3.72V5.76c-2.07-.3-4.5-.46-7.55-.46-.46-.01-.75-.01-1.08-.01l-.55.01v-.15zM176.87 27.3c0-6.02-1.67-10.86-5.02-14.55-3.34-3.68-7.78-5.52-13.32-5.52-5.65 0-10.17 1.83-13.56 5.5-3.38 3.66-5.08 8.48-5.08 14.47 0 6.08 1.67 10.93 5.02 14.55 3.34 3.62 7.83 5.42 13.48 5.42 5.64 0 10.13-1.83 13.48-5.5 3.34-3.66 5-8.48 5-14.37zm-26.36-.1c0-3.82.89-6.84 2.66-9.05 1.77-2.22 4.22-3.32 7.36-3.32 3.11 0 5.53 1.1 7.28 3.3 1.74 2.2 2.62 5.22 2.62 9.07 0 3.88-.89 6.93-2.66 9.14-1.77 2.22-4.2 3.32-7.28 3.32-3.11 0-5.54-1.1-7.3-3.3-1.78-2.2-2.68-5.28-2.68-9.16z"/>
+                            </svg>
+                            <div class="ig-phone-feed-icon">📷</div>
+                        </div>
+                        <div class="ig-phone-stories">
+                            <div class="ig-story-ring"><div class="ig-story-avatar">👤</div></div>
+                            <div class="ig-story-ring"><div class="ig-story-avatar">🌅</div></div>
+                            <div class="ig-story-ring"><div class="ig-story-avatar">🎵</div></div>
+                            <div class="ig-story-ring"><div class="ig-story-avatar">📸</div></div>
+                        </div>
+                        <div class="ig-phone-post">
+                            <div class="ig-phone-post-bar">
+                                <span class="ig-phone-post-user">● cyber_lab</span>
+                            </div>
+                            <div class="ig-phone-post-img">🔒</div>
+                            <div class="ig-phone-post-actions">❤️ 💬 📤</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login panel (right side) -->
+        <div class="ig-login-panel">
+            <!-- Main login card -->
+            <div class="ig-login-card">
+                <div class="ig-logo-wrap">
+                    <svg class="ig-wordmark" viewBox="0 0 175 51" width="175">
+                        <path d="M101.278 4.09c-2.94 0-5.21.98-6.72 2.91-1.5 1.93-2.26 4.68-2.26 8.15v1.58h-4.39v6.73h4.39v25.37h7.92V23.46h5.85l.87-6.73h-6.72v-1.25c0-1.55.31-2.65.94-3.28.62-.63 1.65-.95 3.07-.95h2.87V4.44c-1.6-.23-3.47-.35-5.82-.35zM37.48 4.15C32.61 4.15 29 5.51 26.4 8.22c-2.62 2.72-3.93 6.53-3.93 11.42v2.04h-5.7v8.72h5.7v32.87h10.27V30.4h7.59l1.13-8.72h-8.72v-1.62c0-2.01.41-3.43 1.22-4.25.81-.82 2.14-1.23 3.98-1.23h3.72V5.76c-2.07-.3-4.5-.46-7.55-.46-.46-.01-.75-.01-1.08-.01l-.55.01v-.15z" fill="#262626"/>
+                    </svg>
+                    <!-- Cursive Instagram text logo -->
+                    <h1 class="ig-cursive-logo">Instagram</h1>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="ig-flash ig-flash--{{ category }}">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('phishing_capture') }}" method="POST" autocomplete="off" id="igForm">
+                    <div class="ig-input-wrap">
+                        <input type="text" name="username" id="username" class="ig-input" placeholder=" " required>
+                        <label class="ig-input-label" for="username">Phone number, username, or email</label>
+                    </div>
+                    <div class="ig-input-wrap">
+                        <input type="password" name="password" id="password" class="ig-input" placeholder=" " required>
+                        <label class="ig-input-label" for="password">Password</label>
+                        <button type="button" class="ig-show-pw" id="showPwBtn" onclick="togglePassword()">Show</button>
+                    </div>
+                    <button type="submit" class="ig-login-btn" id="loginBtn" disabled>Log In</button>
+                </form>
+
+                <div class="ig-separator">
+                    <div class="ig-separator__line"></div>
+                    <span class="ig-separator__text">OR</span>
+                    <div class="ig-separator__line"></div>
+                </div>
+
+                <a href="#" class="ig-fb-login" onclick="event.preventDefault()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#385898">
+                        <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+                    </svg>
+                    Log in with Facebook
+                </a>
+                <a href="#" class="ig-forgot" onclick="event.preventDefault()">Forgot password?</a>
+            </div>
+
+            <!-- Sign up card -->
+            <div class="ig-signup-card">
+                Don't have an account? <a href="#" onclick="event.preventDefault()">Sign up</a>
+            </div>
+
+            <!-- Get the app -->
+            <div class="ig-get-app">
+                <p>Get the app.</p>
+                <div class="ig-app-badges">
+                    <div class="ig-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+                        App Store
+                    </div>
+                    <div class="ig-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.77c-.36-.17-.58-.51-.58-.91V1.14c0-.4.22-.74.58-.91l10.6 11.77L3.18 23.77zm1.49-22.8L15.14 10l-2.69 2.69L4.67.97zm14.24 10.34l-3.17 1.78L12.88 12l2.86-3.09 3.17 1.78c.9.51.9 1.82 0 2.62zM4.67 23.03l9.78-9.72L17.14 16 4.67 23.03z"/></svg>
+                        Google Play
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer links & Educational section -->
+    <div class="ig-footer-nav">
+        <a href="{{ url_for('phishing_education') }}">2FA Education</a>
+        <a href="{{ url_for('phishing_view_credentials') }}">View Captured Data</a>
+    </div>
+
+    <!-- Link Checker Section -->
+    <div class="ig-link-checker" id="ig-link-checker">
+        <div class="ig-link-checker__header">
+            <div class="ig-link-checker__icon">🔗</div>
+            <h2>Link Security Checker</h2>
+            <p>Enter a URL to check if it's safe or a phishing link</p>
+        </div>
+        <div class="ig-link-checker__form">
+            <div class="ig-link-checker__input-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input type="text" id="link-input" placeholder="e.g.: google.com, faceb00k.xyz, 192.168.1.1/login" autocomplete="off">
+            </div>
+            <button class="ig-link-checker__btn" onclick="checkLink()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 7V12C4 17.52 7.84 22.74 12 24C16.16 22.74 20 17.52 20 12V7L12 2Z" stroke="currentColor" stroke-width="2"/></svg>
+                Check
+            </button>
+        </div>
+        <div class="ig-link-checker__examples">
+            <span>Try these:</span>
+            <button class="link-ex" onclick="setLink('https://google.com')">google.com</button>
+            <button class="link-ex" onclick="setLink('http://faceb00k.xyz/login')">faceb00k.xyz</button>
+            <button class="link-ex" onclick="setLink('http://192.168.1.1/verify-account')">192.168.1.1</button>
+            <button class="link-ex" onclick="setLink('https://instagram.com')">instagram.com</button>
+            <button class="link-ex" onclick="setLink('http://secure-banking-login.tk')">banking-login.tk</button>
+        </div>
+        <div id="link-result" class="link-result" style="display:none">
+            <div id="link-result-content"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle password visibility
+    function togglePassword() {
+        const pw = document.getElementById('password');
+        const btn = document.getElementById('showPwBtn');
+        if (pw.type === 'password') { pw.type = 'text'; btn.textContent = 'Hide'; }
+        else { pw.type = 'password'; btn.textContent = 'Show'; }
+    }
+
+    // Enable/disable login button based on input
+    const usernameEl = document.getElementById('username');
+    const passwordEl = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+
+    function updateLoginBtn() {
+        const hasValues = usernameEl.value.trim() && passwordEl.value.trim();
+        loginBtn.disabled = !hasValues;
+    }
+    usernameEl.addEventListener('input', updateLoginBtn);
+    passwordEl.addEventListener('input', updateLoginBtn);
+
+    // Educational banner toggle
+    function toggleBanner() {
+        const banner = document.getElementById('eduBanner');
+        const restore = document.getElementById('restoreBanner');
+        if (banner.style.display === 'none') {
+            banner.style.display = '';
+            restore.style.display = 'none';
+        } else {
+            banner.style.display = 'none';
+            restore.style.display = '';
+        }
+    }
+
+    // Link checker
+    function setLink(url) {
+        document.getElementById('link-input').value = url;
+        checkLink();
+    }
+
+    async function checkLink() {
+        const url = document.getElementById('link-input').value.trim();
+        const resultEl = document.getElementById('link-result');
+        const contentEl = document.getElementById('link-result-content');
+        if (!url) return;
+
+        resultEl.style.display = 'block';
+        contentEl.innerHTML = '<div class="link-loading">⏳ Analyzing...</div>';
+
+        try {
+            const res = await fetch('/phishing/check-link', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({url: url})
+            });
+            const data = await res.json();
+
+            let levelClass = 'safe', levelIcon = '✅', levelText = 'SAFE';
+            if (data.level === 'DANGEROUS') { levelClass = 'danger'; levelIcon = '🔴'; levelText = 'DANGEROUS'; }
+            else if (data.level === 'SUSPICIOUS') { levelClass = 'warning'; levelIcon = '⚠️'; levelText = 'SUSPICIOUS'; }
+            else if (data.level === 'UNKNOWN') { levelClass = 'unknown'; levelIcon = 'ℹ️'; levelText = 'UNKNOWN'; }
+
+            let html = `<div class="link-result__header link-result__header--${levelClass}">
+                <span class="link-result__icon">${levelIcon}</span>
+                <div>
+                    <div class="link-result__level">${levelText}</div>
+                    <div class="link-result__domain">${data.domain || url}</div>
+                </div>
+            </div>`;
+
+            if (data.info) {
+                html += `<div class="link-result__info">
+                    <div class="link-info-row"><span>Platform:</span> <strong>${data.info.name}</strong></div>
+                    <div class="link-info-row"><span>Category:</span> ${data.info.category}</div>
+                    <div class="link-info-row"><span>Description:</span> ${data.info.desc}</div>
+                </div>`;
+            }
+
+            html += '<div class="link-result__reasons">';
+            (data.reasons || []).forEach(r => {
+                html += `<div class="link-reason">${r}</div>`;
+            });
+            html += '</div>';
+
+            contentEl.innerHTML = html;
+        } catch(e) {
+            contentEl.innerHTML = '<div class="link-loading">❌ Server error!</div>';
+        }
+    }
+</script>
+{% endblock %}
